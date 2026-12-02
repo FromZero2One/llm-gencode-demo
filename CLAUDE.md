@@ -79,3 +79,38 @@ Three configurations hiding all underlying parameters:
 - No CI/CD or linter configuration present.
 - Testing uses simple scripts (no pytest/unittest framework).
 - Code is single-file-per-concept — each module is self-contained and readable as a standalone reference.
+
+## 验证分层（声称完成前必须执行）
+
+- 改核心模块（`transformer.py` / `attention.py` / `tokenizer.py` / `generator.py` / `pipeline.py` 等）→ 必须运行 `python scripts/tests/test_all.py` 且全部通过；改动涉及数学推导（attention / positional encoding / loss）时另跑 `python scripts/tests/verify_math.py`。
+- 改文档、注释、README → 免测，通读检查即可。
+- 无法运行验证（如本机未装 torch、无 CUDA 环境）→ 明确声明「未验证」及原因，不得声称通过。
+- 测试失败时如实报告；禁止通过删测试、改断言让测试「变绿」。
+
+## 改动范围控制
+
+- 只改当前任务相关文件；发现无关问题（bug、坏味道、过期依赖）只提醒，不动手。
+- 不做任务未要求的顺手重构：重命名、移动文件、升级依赖一律先问。
+- 提交前自查 `git diff`：与任务无关的改动必须能说明理由，说不出就还原。
+
+## 单文件单概念（本项目核心约定）
+
+- 新功能 = 新建独立模块文件，保持「一个文件讲清一个概念、可独立阅读」；不往现有模块里塞新职责。
+- 仅当改动是对该文件已有概念的修正/完善时才原地修改；跨概念复用通过 import，不复制粘贴逻辑。
+- 新增模块后须同步更新 CLAUDE.md 的 Module Map 表。
+
+## 产物与大文件红线
+
+- `checkpoints/*.pt`、`__pycache__/`、`scripts/logs/` 等产物已被 .gitignore 忽略，勿用 `-f` 强行加入；确需分享某个 checkpoint 时先征得用户确认。
+- 新增任何 >10MB 的文件前先说明用途并经确认。
+
+## Git 提交约定
+
+- 沿用仓库既有风格（见 `git log`）：subject = 主题 + 冒号，正文按功能点编号；不使用 Conventional Commits 前缀。
+- 仅在用户明确要求时提交；「提交」不含 push，推送需用户另行明确指示。
+- 破坏性操作（reset --hard、force push、删分支）必须先经用户确认。
+
+## 适用范围与优先级
+
+- 本文件与用户全局规范（~/.config/opencode/AGENTS.md）叠加生效；冲突时倾向遵循本文件（更靠近代码）。
+- 用户对话中的明确指示优先级最高。
